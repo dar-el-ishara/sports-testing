@@ -49,6 +49,16 @@ svg text{font-family:inherit}
 .report{background:#fff;color:#111;padding:16px;border-radius:8px}.report h1,.report h2{color:#8b0a1e}.report th{background:#eee}.report td,.report th{border-color:#ccc}
 @media print{header,#toast,.noprint,.btn{display:none!important}body{background:#fff;color:#000}main{padding:0;max-width:none}.card{break-inside:avoid;border-color:#bbb;background:#fff}.report{padding:0}html{font-size:14px}}
 .fig{margin:10px 0;text-align:center}.fig svg{max-width:100%;height:auto}.card ol,.card ul{padding-inline-start:22px;line-height:1.9}
+.steps li .fig{margin:6px 0}.stepsvg{max-width:340px;width:100%;height:auto}
+.an-run{animation:anrun 2.4s linear infinite}
+@keyframes anrun{0%{transform:translateX(0)}85%,100%{transform:translateX(190px)}}
+.an-p1{animation:anp1 .5s steps(1) infinite}.an-p2{animation:anp2 .5s steps(1) infinite}
+@keyframes anp1{0%{opacity:1}50%{opacity:0}}@keyframes anp2{0%{opacity:0}50%{opacity:1}}
+.an-pulse{animation:anpulse 1.4s ease-in-out infinite}@keyframes anpulse{0%,100%{opacity:1}50%{opacity:.25}}
+.an-gate{animation:anpulse 1s ease-in-out infinite}
+.an-start{animation:anstart 2.4s ease-in-out infinite}@keyframes anstart{0%,55%{transform:translateX(0)}80%,100%{transform:translateX(40px)}}
+.an-hand{transform-origin:150px 62px;animation:anhand 4s linear infinite}@keyframes anhand{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.an-run,.an-p1,.an-p2,.an-pulse,.an-gate,.an-start,.an-hand{animation:none}.an-p2{opacity:0}}
 </style>
 </head>
 <body>
@@ -683,6 +693,25 @@ const ALT2={t:"Altmann S, et al. Validity and reliability of speed tests used in
 L.forEach(x=>x.src=x.src.map(r=>r===undefined?HOP2:r));
 const lv=window.LEVELS.find(l=>l.id==="L4");L.forEach(x=>lv.lessons.push(x));
 })();
+</script><script>// رسومات خطوات التنفيذ (SVG مرسومة، بلا نص إنجليزي ولا ألوان خضراء). حاليا لاختبارات العدو الخطي 5/10/20/30 م فقط، وكل رسمة تطابق نص الخطوة المقابلة.
+(function(){
+const K="#5b3a29",R="#c2410c",O="#d97706",D="#1f2328";
+const man=(x,y,run)=>`<g stroke="${D}" stroke-width="3" fill="none" stroke-linecap="round"><circle cx="${x}" cy="${y-34}" r="7" fill="${D}"/><line x1="${x}" y1="${y-27}" x2="${x+(run?6:0)}" y2="${y-8}"/>`+(run?`<line x1="${x+6}" y1="${y-8}" x2="${x-8}" y2="${y+12}"/><line x1="${x+6}" y1="${y-8}" x2="${x+20}" y2="${y+10}"/><line x1="${x+2}" y1="${y-22}" x2="${x-10}" y2="${y-12}"/><line x1="${x+2}" y1="${y-22}" x2="${x+16}" y2="${y-30}"/>`:`<line x1="${x}" y1="${y-8}" x2="${x-6}" y2="${y+12}"/><line x1="${x}" y1="${y-8}" x2="${x+6}" y2="${y+12}"/><line x1="${x}" y1="${y-22}" x2="${x-9}" y2="${y-8}"/><line x1="${x}" y1="${y-22}" x2="${x+9}" y2="${y-8}"/>`)+`</g>`;
+const cone=(x,y)=>`<polygon points="${x-7},${y} ${x+7},${y} ${x},${y-16}" fill="${O}" stroke="${K}" stroke-width="1.5"/>`;
+const gate=(x,y)=>`<g stroke="${R}" stroke-width="3"><line x1="${x}" y1="${y-26}" x2="${x}" y2="${y+4}"/></g><g stroke="${R}" stroke-width="1.5" stroke-dasharray="4 3"><line x1="${x}" y1="${y-40}" x2="${x}" y2="${y+18}"/></g>`;
+const wrap=(n,inner,cap)=>`<svg viewBox="0 0 300 120" class="stepsvg" role="img" aria-label="${cap}"><rect x="1" y="1" width="298" height="118" rx="10" fill="#fffaf0" stroke="#e2d9c6"/><circle cx="278" cy="22" r="14" fill="${R}"/><text x="278" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">${n}</text>${inner}</svg>`;
+const g=`<line x1="14" y1="96" x2="286" y2="96" stroke="${K}" stroke-width="2"/>`;
+const tx=(x,y,s,a)=>`<text x="${x}" y="${y}" text-anchor="${a||"middle"}" font-size="12" fill="${D}">${s}</text>`;
+function sprint(d){return[
+ wrap(1,g+cone(50,96)+cone(230,96)+`<line x1="50" y1="78" x2="230" y2="78" stroke="${R}" stroke-width="2" class="an-pulse"/><polygon points="50,78 58,74 58,82" fill="${R}"/><polygon points="230,78 222,74 222,82" fill="${R}"/>`+tx(140,68,"المسافة "+d+" م")+tx(50,114,"البداية")+tx(230,114,"النهاية"),"قياس المسافة"),
+ wrap(2,g+`<line x1="110" y1="60" x2="110" y2="100" stroke="${R}" stroke-width="3"/>`+man(90,86,false)+tx(110,114,"خط البداية")+tx(205,50,"وقفة ثابتة خلف الخط"),"وقوف اللاعب خلف الخط"),
+ wrap(3,g+`<g class="an-gate">${gate(120,96)}</g>`+`<g class="an-start">${man(95,86,false)}</g>`+tx(150,114,"بوابة أو مراقب التوقيت")+tx(205,50,"يبدأ التوقيت عند أول حركة"),"بدء التوقيت"),
+ wrap(4,g+gate(250,96)+`<g class="an-run"><g class="an-p1">${man(40,86,true)}</g><g class="an-p2">${man(40,86,false)}</g></g><line x1="60" y1="52" x2="130" y2="52" stroke="${R}" stroke-width="3" class="an-pulse"/><polygon points="130,52 120,47 120,57" fill="${R}" class="an-pulse"/>`+tx(250,114,"خط النهاية"),"العدو بأقصى جهد"),
+ wrap(5,g+`<circle cx="150" cy="62" r="26" fill="none" stroke="${D}" stroke-width="4"/><g class="an-hand"><line x1="150" y1="62" x2="150" y2="40" stroke="${R}" stroke-width="3"/></g><rect x="144" y="30" width="12" height="6" fill="${D}"/>`+tx(150,110,"تسجيل الزمن لأقرب 0.01 ثانية"),"تسجيل الزمن"),
+ wrap(6,`<rect x="60" y="24" width="180" height="62" rx="8" fill="#fff" stroke="${K}" stroke-width="2"/><line x1="76" y1="44" x2="224" y2="44" stroke="#d6cbb4"/><line x1="76" y1="62" x2="224" y2="62" stroke="#d6cbb4"/><rect x="72" y="52" width="156" height="20" rx="4" fill="none" stroke="${R}" stroke-width="3" class="an-pulse"/>`+tx(150,110,"المحاولة الأفضل وتدوين طريقة التوقيت"),"اختيار المحاولة")
+];}
+window.STEPART={sp5:sprint(5),sp10:sprint(10),sp20:sprint(20),sp30:sprint(30)};
+})();
 </script>
 <script>// قوالب بطاريات تعليمية (للتعديل). لا تُفرض على أي فئة. الأزمنة تقديرية للتنظيم فقط.
 window.TEMPLATES = [
@@ -1040,7 +1069,7 @@ R.test=p=>{const t=A.test(p[0]);if(!t)return R.library();const c=CATS[t.cat];
  return{title:t.ar,html:`<div class="card lv" style="--c:${c.c}"><h1>${esc(t.ar)}</h1><div class="en">${esc(t.en)}</div><div class="mut">النطق: ${esc(t.pron||"-")}</div>
  <a class="btn sm" href="#/battery/new?add=${t.id}">+ إضافة إلى بطارية</a>
  ${sec(1,"الاسم بالعربية والإنجليزية",`${esc(t.ar)} / <span class="en">${esc(t.en)}</span>`)}${sec(2,"الهدف من الاختبار",esc(t.goal))}${sec(3,"القدرة التي يقيسها",esc(t.capacity))}${sec(4,"الأدوات المطلوبة",esc(t.equipment||"-"))}${sec(5,"مساحة التنفيذ",esc(t.space||"-"))}
- ${sec(6,"خطوات التنفيذ بالتفصيل",`<ol class="steps">${(t.steps||[]).map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`)}${sec(7,"الإحماء المطلوب",esc(t.warmup))}${sec(8,"عدد المحاولات",esc(t.trials||"-"))}${sec(9,"فترات الراحة",esc(t.rest||"-"))}${sec(10,"طريقة تسجيل النتيجة",esc(t.record||"-"))}
+ ${sec(6,"خطوات التنفيذ بالتفصيل",`<ol class="steps">${(t.steps||[]).map((s,i)=>`<li>${window.STEPART&&STEPART[t.id]&&STEPART[t.id][i]&&(t.steps.length===STEPART[t.id].length)?`<div class="fig">${STEPART[t.id][i]}</div>`:""}${esc(s)}</li>`).join("")}</ol>`)}${sec(7,"الإحماء المطلوب",esc(t.warmup))}${sec(8,"عدد المحاولات",esc(t.trials||"-"))}${sec(9,"فترات الراحة",esc(t.rest||"-"))}${sec(10,"طريقة تسجيل النتيجة",esc(t.record||"-"))}
  ${sec(11,"وحدة القياس",`<span class="en">${esc(t.unit)}</span> (${t.better==="lower"?"الأقل أفضل":"الأعلى أفضل"})`+(t.sides?" · يسجل لكل جانب (يمين/يسار)":""))}${sec(12,"الأخطاء الشائعة",ul(t.errors||[]))}${sec(13,"شروط إيقاف الاختبار",ul(t.stop))}${sec(14,"حدود الاختبار",ul(t.limits))}${sec(15,"المرجع العلمي",refLi(t.refs))}
  ${t.fb?`<h2>علاقة الاختبار بكرة القدم</h2><p>${esc(t.fb)}</p><p><b>ما لا يقيسه:</b> ${esc(t.fbNot)}</p>`:""}${t.youth?`<h2>للناشئين</h2><p>${esc(t.youth)}</p>`:""}
  <div class="warn">لا توجد في التطبيق معايير أو جداول تقييم رقمية لهذا الاختبار. استخدم النتائج الخام والمقارنة الفردية.</div>
