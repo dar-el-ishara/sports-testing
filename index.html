@@ -32,7 +32,7 @@ h1{font-size:1.45rem;margin:.3em 0;color:var(--pri)} h2{font-size:1.2rem;margin:
 input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%;min-height:44px}
 textarea{min-height:90px}label{display:block;margin:8px 0 2px;font-weight:700;font-size:.9rem}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
-.mut{color:var(--mut);font-size:.85rem}.en{direction:ltr;unicode-bidi:embed;display:inline-block}
+.mut{color:var(--mut);font-size:.85rem}.en{direction:ltr;unicode-bidi:isolate-override;display:inline-block}
 .warn{background:rgba(217,119,6,.13);border:1px solid var(--warn);color:var(--ink);border-radius:12px;padding:10px;margin:8px 0}
 .note{background:rgba(180,83,9,.10);border:1px solid var(--warn);border-radius:12px;padding:10px;margin:8px 0}
 table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}th{background:var(--chip)}
@@ -102,7 +102,7 @@ ol.srcs li{margin:8px 0;line-height:1.5}
 ol.srcs{list-style:none;padding:0;margin:0}
 ol.srcs li{background:#fff;border:1px solid #e7ddcf;border-right:4px solid #c2410c;border-radius:10px;padding:10px 12px;margin:8px 0}
 .srcar{font-size:16px;font-weight:700;color:#1f2328;line-height:1.6}
-.srclat{font-size:11.5px;color:#8a8378;line-height:1.5;margin-top:3px;word-break:break-word}
+.srclat{direction:ltr;unicode-bidi:isolate-override;font-size:11.5px;color:#8a8378;line-height:1.5;margin-top:3px;word-break:break-word}
 ol.srcs li .chip{margin-top:6px}
 
 /* الخلاصة في نقطة واحدة + الجزء الحيوي */
@@ -123,6 +123,21 @@ ol.srcs li .chip{margin-top:6px}
 .mstat:last-child{border-bottom:0;padding-bottom:0}
 .mstat b{font-size:24px;color:#1f2328;white-space:nowrap;line-height:1.3;flex:0 0 auto}
 .mstat span{font-size:16px;line-height:1.6;color:#5b3a29}
+
+/* شاشة التعريف */
+.intro{position:fixed;inset:0;background:var(--bg);z-index:120;display:flex;align-items:center;justify-content:center;padding:18px}
+.introbox{width:100%;max-width:520px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 18px}
+.introbrand{color:#6b7280;font-size:.85rem;letter-spacing:.02em;margin:0 0 6px}
+.introt{color:var(--pri);font-size:1.45rem;line-height:1.45;margin:0 0 10px}
+.introp{margin:0 0 14px;font-size:1.05rem;color:var(--ink);line-height:1.85}
+.intropts{list-style:none;margin:0 0 18px;padding:0}
+.intropts li{position:relative;padding:8px 18px 8px 0;border-bottom:1px solid var(--line);font-size:1rem;line-height:1.8;color:var(--ink)}
+.intropts li:last-child{border-bottom:0}
+.intropts li:before{content:"";position:absolute;right:0;top:16px;width:8px;height:8px;background:var(--pri);border-radius:2px}
+.introb{width:100%;min-height:48px;font-size:1.05rem}
+
+/* أكواد وأرقام مركبة: عزل اتجاهي قسري حتى لا تنقلب في RTL */
+.ltrnum{direction:ltr;unicode-bidi:isolate-override;display:inline-block;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -2961,12 +2976,35 @@ window.GLOSSARY = [
  if(typeof module!=="undefined"&&module.exports)module.exports=S;else root.S=S;
 })(typeof window!=="undefined"?window:globalThis);
 </script>
-<script>// النواة: قاعدة البيانات المحلية، أدوات واجهة، الراوتر، الرسوم
+<script>// ===== شاشة التعريف: كل نصها هنا. عدّل هذا الثابت فقط. =====
+window.APP_INTRO={
+ key:"stap_intro_v1",
+ brand:"Testing Assessment Pro",
+ title:"اختبارات وتقييم الأداء الرياضي",
+ p:"شرح عملي للاختبارات: ما الذي تقيسه، وكيف تنفذها، وكيف تقرأ نتيجتها.",
+ points:[
+  "مكتبة اختبارات مقيسة: لكل اختبار ما يقيسه وخطوات تنفيذه وأدواته وحدوده.",
+  "تسجيل نتائج اللاعبين وحساب الخطأ المعتاد وأصغر تغير مهم لكل لاعب على حدة.",
+  "دروس في القياس والثبات والتفسير، ومصادر كل رقم مذكورة في آخر الدرس."
+ ],
+ btn:"ابدأ",
+ again:"ما هذا التطبيق؟"
+};
+// النواة: قاعدة البيانات المحلية، أدوات واجهة، الراوتر، الرسوم
 (function(){
 const KEY="stap_db_v1";
 const A=window.APP={};
 A.esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const esc=A.esc;
+// ---------- شاشة التعريف (تظهر أول مرة، وتُفتح من الإعدادات)
+A.introSeen=function(){try{return localStorage.getItem(window.APP_INTRO.key)==="1"}catch(e){return false}};
+A.showIntro=function(){
+ const I=window.APP_INTRO,old=document.getElementById("intro");if(old)old.remove();
+ const d=document.createElement("div");d.id="intro";d.className="intro";
+ d.innerHTML='<div class="introbox"><div class="introbrand en" dir="ltr">'+esc(I.brand)+'</div><h1 class="introt">'+esc(I.title)+'</h1><p class="introp">'+esc(I.p)+'</p><ul class="intropts">'+I.points.map(x=>"<li>"+esc(x)+"</li>").join("")+'</ul><button class="btn introb" id="introStart">'+esc(I.btn)+'</button></div>';
+ document.body.appendChild(d);
+ document.getElementById("introStart").onclick=function(){try{localStorage.setItem(I.key,"1")}catch(e){}d.remove();A.go("#/home")};
+};
 A.uid=p=>p+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
 A.blank=()=>({v:1,settings:{theme:"auto",pin:"",anon:false},teams:[],players:[],batteries:[],sessions:[],results:{},custom:[],te:{},progress:{},check:{}});
 A.load=function(){try{const r=localStorage.getItem(KEY);A.db=r?Object.assign(A.blank(),JSON.parse(r)):A.blank()}catch(e){A.db=A.blank()}};
@@ -3386,7 +3424,7 @@ R.settings=()=>{const s=A.db.settings;return{title:"الإعدادات",html:`<h
 <div class="card"><h3>النسخ الاحتياطي</h3><button class="btn" onclick="APP.backup()">تصدير نسخة احتياطية (JSON)</button><label>استيراد نسخة</label><input type="file" accept=".json,application/json" onchange="APP.restore(this)"><button class="btn" onclick="APP.csvAll()">تصدير كل النتائج CSV</button></div>
 <div class="card"><h3>الخطأ المعتاد اليدوي لكل اختبار</h3><div class="mut">اختياري: يُستخدم إذا لم تتوفر بيانات جلستين لحسابه. أدخله من اختبار إعادة أجريته.</div>${A.allTests().map(t=>`<div class="row"><span style="flex:2">${esc(t.ar)}</span><input style="flex:1" inputmode="decimal" value="${esc(A.db.te[t.id]||"")}" onchange="APP.setTe('${t.id}',this.value)"></div>`).join("")}</div>
 <div class="card"><button class="btn bad" onclick="APP.wipe()">حذف كل البيانات</button></div>
-<div class="card"><h3>حالة التطبيق</h3><div class="mut">الإصدار 1.0 · البيانات محلية على جهازك ولا تُرسل لأي خادم.</div></div>`}};
+<div class="card"><h3>تعريف التطبيق</h3><div class="mut">تظهر شاشة التعريف أول مرة عند فتح التطبيق.</div><button class="btn sec" onclick="APP.showIntro()">ما هذا التطبيق؟</button></div><div class="card"><h3>حالة التطبيق</h3><div class="mut">الإصدار 1.0 · البيانات محلية على جهازك ولا تُرسل لأي خادم.</div></div>`}};
 A.setTheme=v=>{A.db.settings.theme=v;A.save();A.applyTheme()};
 A.applyTheme=()=>{const t=A.db.settings.theme;document.documentElement.dataset.theme=t==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t};
 A.setAnon=v=>{A.db.settings.anon=v;A.save()};
@@ -3400,7 +3438,7 @@ A.wipe=()=>{if(confirm("حذف كل البيانات نهائيا؟")&&confirm("
 // ------- الإقلاع
 function lock(){if(!A.db.settings.pin)return;const d=document.createElement("div");d.className="lock";d.innerHTML='<h2>اختبارات وتقييم اللاعبين</h2><div>أدخل الرقم السري</div><input id="lp" type="password" inputmode="numeric" style="max-width:220px;text-align:center"><button class="btn" id="lb">فتح</button>';document.body.appendChild(d);const go=()=>{if(h53("stap"+document.getElementById("lp").value)===A.db.settings.pin)d.remove();else A.toast("رقم غير صحيح")};document.getElementById("lb").onclick=go;document.getElementById("lp").onkeydown=e=>{if(e.key==="Enter")go()}}
 window.addEventListener("hashchange",A.render);
-document.addEventListener("DOMContentLoaded",()=>{A.load();A.applyTheme();document.getElementById("btnBack").onclick=()=>window.__back();document.getElementById("btnHome").onclick=()=>A.go("#/home");A.render();lock();if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})});
+document.addEventListener("DOMContentLoaded",()=>{A.load();A.applyTheme();document.getElementById("btnBack").onclick=()=>window.__back();document.getElementById("btnHome").onclick=()=>A.go("#/home");A.render();lock();if(!A.introSeen())A.showIntro();if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})});
 
 // ------- تحويل الأرقام اللاتينية إلى عربية-هندية في العرض (طبقة العرض فقط)
 const SKIPN={SCRIPT:1,STYLE:1,INPUT:1,TEXTAREA:1,SELECT:1,OPTION:1,CODE:1,PRE:1};
@@ -3408,14 +3446,30 @@ const ARD="\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669";
 const convNum=t=>String(t).replace(/(\d)\.(\d)/g,(m,a,b)=>a+"\u066B"+b).replace(/[0-9]/g,d=>ARD[+d]).replace(/%/g,"\u066A");
 function arabize(node){
  if(node.nodeType===3){const pn=node.parentNode;if(!pn||SKIPN[pn.nodeName])return;
-  if(pn.closest&&pn.closest(".en,[data-lat],.srclat,script,style"))return;
-  const v=node.nodeValue,n=convNum(v);if(n!==v)node.nodeValue=n;return}
+  if(pn.closest&&pn.closest(".en,[data-lat],.srclat,script,style,.ltrnum"))return;
+  const v=node.nodeValue,n=convNum(v);if(n!==v)node.nodeValue=n;
+  wrapLtr(node);return}
  if(node.nodeType!==1)return;
  if(SKIPN[node.nodeName])return;
  if(node.matches&&node.matches(".en,[data-lat],.srclat"))return;
  for(let c=node.firstChild;c;c=c.nextSibling)arabize(c);
 }
 window.__arabize=arabize;
+// أكواد وأرقام مركبة (٤-٣-٣، ٣٠-١٥، ٢٠٢٦-١٢-٠٥، ٥/١٠): تُعزل باتجاه لاتيني حتى لا تنقلب في RTL
+const CMPLX=/[\u0660-\u0669]+(?:\s*[-\u2013\u2014\/]\s*[\u0660-\u0669]+)+/;
+function wrapLtr(node){
+ const t=node.nodeValue;if(!t||t.length>400)return;
+ if(!CMPLX.test(t))return;
+ const pn=node.parentNode;if(!pn)return;
+ const re=new RegExp(CMPLX.source,"g");
+ const frag=document.createDocumentFragment();let last=0,m;
+ while((m=re.exec(t))){if(m.index>last)frag.appendChild(document.createTextNode(t.slice(last,m.index)));
+  const sp=document.createElement("span");sp.className="ltrnum";sp.dir="ltr";sp.textContent=m[0];frag.appendChild(sp);last=m.index+m[0].length}
+ if(!frag.childNodes.length)return;
+ if(last<t.length)frag.appendChild(document.createTextNode(t.slice(last)));
+ pn.replaceChild(frag,node);
+}
+
 function startArabize(){
  const app=document.getElementById("app");if(!app)return;
  arabize(app);
